@@ -1,0 +1,115 @@
+package shell
+
+import (
+	_ "embed"
+	"errors"
+	"flag"
+	"fmt"
+	"hxlog/internal/store"
+	"io"
+	"log/slog"
+	"strings"
+)
+
+//go:embed zsh.sh
+var Zsh string
+
+var ErrorUsageHelpText = errors.New(helptext)
+
+type Entry struct {
+	Command   string
+	Directory string
+	ExitCode  int
+	Start     float64
+	End       float64
+}
+
+type Manager struct {
+	Queries *store.Queries
+	Stdout  io.Writer
+	Stderr  io.Writer
+}
+
+func (m *Manager) HandleCommand(args []string) error {
+	if len(args) < 1 {
+		return ErrorUsageHelpText
+	}
+
+	switch args[0] {
+	case "init":
+		if len(args) < 2 || args[1] != "zsh" {
+			return errors.New("usage: hxlog init zsh")
+		}
+		_, err := fmt.Fprint(m.Stdout, Zsh)
+		return err
+
+	case "add":
+		fs := flag.NewFlagSet("add", flag.ContinueOnError)
+		fs.SetOutput(m.Stderr)
+		cmd := fs.String("cmd", "", "command text")
+		cwd := fs.String("cwd", "", "working directory")
+		exit := fs.Int("exit", 0, "exit code")
+		start := fs.Float64("start", 0, "start time (unix seconds)")
+		end := fs.Float64("end", 0, "end time (unix seconds)")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+
+		entry := Entry{Command: *cmd, Directory: *cwd, ExitCode: *exit, Start: *start, End: *end}
+		err := m.handleAdd(entry)
+		if err != nil {
+			slog.Error(err.Error())
+		}
+		return nil
+	case "help":
+		_, err := fmt.Fprint(m.Stdout, helptext)
+		return err
+
+	default:
+		return fmt.Errorf("unknown command %q\n\n.", args[0])
+	}
+}
+
+func (m *Manager) handleAdd(e Entry) error {
+	if strings.TrimSpace(e.Command) == "" {
+		return errors.New("command cannot be empty")
+	}
+	if e.Directory == "" {
+		return errors.New("working directory cannot be empty")
+	}
+	if e.Start <= 0 || e.End <= 0 {
+		return errors.New("start and end times must be set")
+	}
+	if e.End < e.Start {
+		return errors.New("end time is before start time")
+	}
+
+	err := m.Queries.AddLog(e.Command, e.Directory, e.ExitCode, e.Start, e.End)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+const helptext = `hxlog - record and search your shell history
+
+Usage:
+  hxlog <command> [arguments]
+
+Commands:
+  init zsh    Print the zsh hook script. Add this to your ~/.zshrc:
+                eval "$(hxlog init zsh)"
+  add         Record one command. The shell hook calls this for you.
+
+Flags for add:
+  --cmd string     command text
+  --cwd string     working directory
+  --exit int       exit code
+  --start float    start time, in Unix seconds
+  --end float      end time, in Unix seconds
+
+Example:
+  hxlog add --cmd "git status" --cwd "$PWD" --exit 0 --start 1766236510.1 --end 1766236510.9
+`
