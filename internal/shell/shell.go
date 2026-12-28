@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"hxlog/internal/config"
 	"hxlog/internal/store"
 	"io"
 	"log/slog"
@@ -14,7 +15,14 @@ import (
 //go:embed zsh.sh
 var Zsh string
 
-var ErrorUsageHelpText = errors.New(helptext)
+var (
+	ErrEmptyCommand    = errors.New("command cannot be empty")
+	ErrEmptyDirectory  = errors.New("working directory cannot be empty")
+	ErrMissingTimes    = errors.New("start and end times must be set")
+	ErrEndBeforeStart  = errors.New("end time is before start time")
+	ErrInvalidFlag     = errors.New("invalid argument flag")
+	ErrorUsageHelpText = errors.New(helptext)
+)
 
 type Entry struct {
 	Command   string
@@ -26,6 +34,7 @@ type Entry struct {
 
 type Manager struct {
 	Queries *store.Queries
+	Config  config.Configuration
 	Stdout  io.Writer
 	Stderr  io.Writer
 }
@@ -52,15 +61,15 @@ func (m *Manager) HandleCommand(args []string) error {
 		start := fs.Float64("start", 0, "start time (unix seconds)")
 		end := fs.Float64("end", 0, "end time (unix seconds)")
 		if err := fs.Parse(args[1:]); err != nil {
-			return err
+			return fmt.Errorf("%d %d", ErrInvalidFlag, err)
 		}
-
 		entry := Entry{Command: *cmd, Directory: *cwd, ExitCode: *exit, Start: *start, End: *end}
+
 		err := m.handleAdd(entry)
 		if err != nil {
 			slog.Error(err.Error())
 		}
-		return nil
+		return err
 	case "help":
 		_, err := fmt.Fprint(m.Stdout, helptext)
 		return err
@@ -71,17 +80,21 @@ func (m *Manager) HandleCommand(args []string) error {
 }
 
 func (m *Manager) handleAdd(e Entry) error {
+	if m.Config.IsIgnoredCommand(e.Command) {
+		return nil
+	}
+
 	if strings.TrimSpace(e.Command) == "" {
-		return errors.New("command cannot be empty")
+		return ErrEmptyCommand
 	}
 	if e.Directory == "" {
-		return errors.New("working directory cannot be empty")
+		return ErrEmptyDirectory
 	}
 	if e.Start <= 0 || e.End <= 0 {
-		return errors.New("start and end times must be set")
+		return ErrMissingTimes
 	}
 	if e.End < e.Start {
-		return errors.New("end time is before start time")
+		return ErrEndBeforeStart
 	}
 
 	err := m.Queries.AddLog(e.Command, e.Directory, e.ExitCode, e.Start, e.End)
