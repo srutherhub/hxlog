@@ -1,0 +1,68 @@
+$hxlog-bg-deep: #091318;        // deep terminal / page background
+$hxlog-bg-surface: #0e1c22;     // sidebar / cards / code blocks
+$hxlog-bg-elevated: #14272f;    // hover / active table rows
+$hxlog-border: #1e3a46;         // subtle cyan-tinted borders
+$hxlog-cyan: #00b4cc;           // primary banner / accent cyan
+$hxlog-cyan-bright: #33d1e6;    // links & headings accent
+$hxlog-green: #69db7c;          // usage count green (for callouts/highlights)
+$hxlog-text: #e6f1f5;           // primary readable text
+$hxlog-text-muted: #8faab5;     // secondary / muted text
+
+// Just the Docs core variables
+$color-scheme: dark;
+$body-background-color: $hxlog-bg-deep;
+$body-heading-color: $hxlog-text;
+$body-text-color: $hxlog-text;
+$link-color: $hxlog-cyan-bright;
+$nav-child-link-color: $hxlog-text-muted;
+$sidebar-color: $hxlog-bg-surface;
+$base-button-color: $hxlog-bg-elevated;
+$btn-primary-color: $hxlog-cyan;
+$code-background-color: $hxlog-bg-surface;
+$code-linenumber-color: $hxlog-text-muted;
+$feedback-color: darken($hxlog-bg-surface, 3%);
+$table-background-color: $hxlog-bg-surface;
+$search-background-color: $hxlog-bg-elevated;
+$search-result-preview-color: $hxlog-text-muted;
+$border-color: $hxlog-border;
+
+// Subtle dark-cyan gradient backdrop on the main canvas
+.main {
+  background: radial-gradient(
+    circle at 80% 10%,
+    rgba(0, 180, 204, 0.14) 0%,
+    rgba(9, 19, 24, 0) 55%
+  ),
+  linear-gradient(135deg, #061820 0%, #091318 55%, #051116 100%);
+}
+
+// Style inline code and code blocks to match the TUI window
+pre.highlight,
+code {
+  border: 1px solid $hxlog-border;
+  border-radius: 6px;
+}
+
+// Cyan table headers like the hxlog TUI tables
+th {
+  background-color: rgba(0, 180, 204, 0.12);
+  color: $hxlog-cyan-bright;
+  border-bottom: 1px solid $hxlog-cyan;
+}
+
+td {
+  border-color: $hxlog-border;
+}
+
+// Keep mockup screenshots framed cleanly
+.main-content img {
+  border-radius: 10px;
+  border: 1px solid $hxlog-border;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+// Optional: highlight active sidebar item in cyan
+.nav-list .nav-list-item .nav-list-link.active {
+  color: $hxlog-cyan-bright;
+  font-weight: 600;
+}

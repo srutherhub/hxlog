@@ -12,6 +12,8 @@ Prints the list of commands and how to use them.
 hxlog help
 ```
 
+![hxlog help terminal mockup]({{ '/assets/img/hxlog_help_mockup.jpeg' | relative_url }})
+
 Output:
 
 ```text
@@ -26,5 +28,5 @@ Commands:
   top [command]   List your most-used commands from the last 7 days
   help            Show this help
 
-Docs: https://srutherhub.github.io/hxlog/
+Docs: [https://srutherhub.github.io/hxlog/](https://srutherhub.github.io/hxlog/)
 ```

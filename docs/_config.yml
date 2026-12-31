@@ -5,3 +5,4 @@ aux_links:
   "GitHub": "https://github.com/srutherhub/hxlog"
 plugins:
   - jekyll-relative-links
+color_scheme: hxlog

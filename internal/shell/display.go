@@ -24,7 +24,7 @@ func printUsage(w io.Writer, usage []store.CommandUsage) error {
 
 	t := table.New().
 		Border(lipgloss.RoundedBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.BrightBlack)).
+		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Cyan)).
 		Headers("#", "Uses", "Command", "Project").
 		StyleFunc(func(row, col int) lipgloss.Style {
 			if row == table.HeaderRow {
@@ -86,7 +86,7 @@ func printHelp(w io.Writer) error {
 
 	t := table.New().
 		Border(lipgloss.RoundedBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.BrightBlack)).
+		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Cyan)).
 		Headers("Command", "Description").
 		StyleFunc(func(row, col int) lipgloss.Style {
 			switch {
