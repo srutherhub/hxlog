@@ -27,7 +27,7 @@ func main() {
 
 	err = config.InstallConfig()
 	if err != nil {
-		slog.Error("main: %v", err)
+		slog.Error("main: %v", "msg", err.Error())
 	}
 
 	appConfiguration, err := config.Load()

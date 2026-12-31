@@ -18,6 +18,11 @@ func dependencies(t *testing.T) *Manager {
 
 	queries := storeManager.NewQueries()
 
+	err := config.InstallConfig()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "hxlog: ", err)
+	}
+
 	appConfiguration, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hxlog: ", err)
@@ -105,6 +110,12 @@ func TestHandleAdd(t *testing.T) {
 
 	testValidAdd := []string{"add", "--cmd", "git status", "--cwd", "/home/test", "--start", "1", "--end", "2"}
 	err = sm.HandleCommand(testValidAdd)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
+
+	testIgnoredAdd := []string{"add", "--cmd", "clear", "--cwd", "/home/test", "--start", "1", "--end", "2"}
+	err = sm.HandleCommand(testIgnoredAdd)
 	if err != nil {
 		t.Errorf("expected not to throw an err, got %v", err)
 	}

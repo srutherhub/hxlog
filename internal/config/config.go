@@ -13,7 +13,7 @@ import (
 )
 
 func Load() (Configuration, error) {
-	cfg := Configuration{IgnoredCommands: []string{"ls", "cd", "pwd", "clear", "hxlog"}}
+	cfg := DefaultConfiguration()
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return Configuration{}, fmt.Errorf("find config directory: %w", err)
@@ -58,6 +58,10 @@ func InstallConfig() error {
 		return err
 	}
 	return f.Close()
+}
+
+func DefaultConfiguration() Configuration {
+	return Configuration{IgnoredCommands: []string{"ls", "cd", "pwd", "clear", "hxlog"}}
 }
 
 type Configuration struct {
