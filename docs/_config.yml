@@ -3,3 +3,5 @@ description: A shell history tool written in Go
 remote_theme: just-the-docs/just-the-docs
 aux_links:
   "GitHub": "https://github.com/srutherhub/hxlog"
+plugins:
+  - jekyll-relative-links
