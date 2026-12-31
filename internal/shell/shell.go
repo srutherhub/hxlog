@@ -9,13 +9,7 @@ import (
 	"hxlog/internal/store"
 	"io"
 	"log/slog"
-	"os"
-	"path/filepath"
-	"strconv"
 	"strings"
-
-	"charm.land/lipgloss/v2"
-	"charm.land/lipgloss/v2/table"
 )
 
 //go:embed zsh.sh
@@ -94,7 +88,7 @@ func (m *Manager) HandleCommand(args []string) error {
 		}
 		return nil
 	case "help":
-		if _, err := fmt.Fprint(m.Stdout, helptext); err != nil {
+		if err := printHelp(m.Stdout); err != nil {
 			slog.Error("write help", "err", err)
 		}
 		return nil
@@ -136,62 +130,7 @@ func (m *Manager) handleTop(command string) error {
 		return err
 	}
 
-	return m.printUsage(m.Stdout, commands)
-}
-
-func (m *Manager) printUsage(w io.Writer, usage []store.CommandUsage) error {
-	if len(usage) == 0 {
-		_, err := io.WriteString(w, "No commands recorded in the last 7 days.\n")
-		return err
-	}
-
-	cell := lipgloss.NewStyle().Padding(0, 1)
-	header := cell.Bold(true).Foreground(lipgloss.Cyan)
-	faint := lipgloss.NewStyle().Faint(true)
-	bold := lipgloss.NewStyle().Bold(true)
-
-	t := table.New().
-		Border(lipgloss.RoundedBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.BrightBlack)).
-		Headers("#", "Uses", "Command", "Project").
-		StyleFunc(func(row, col int) lipgloss.Style {
-			if row == table.HeaderRow {
-				return header
-			}
-			switch col {
-			case 0:
-				return cell.Align(lipgloss.Right).Faint(true)
-			case 1:
-				return cell.Align(lipgloss.Right).Bold(true).Foreground(lipgloss.Green)
-			}
-			return cell
-		})
-
-	home, _ := os.UserHomeDir()
-
-	for i, u := range usage {
-		r := []rune(u.Command)
-		if len(r) > 50 {
-			r = append(r[:49], '…')
-		}
-		program, rest, found := strings.Cut(string(r), " ")
-		command := bold.Render(program)
-		if found {
-			command += " " + rest
-		}
-
-		dir := u.Directory
-		if rel, err := filepath.Rel(home, dir); home != "" && err == nil && filepath.IsLocal(rel) {
-			dir = filepath.Join("~", rel)
-		}
-		project := filepath.Base(u.Directory) + "\n" + faint.Render(dir)
-
-		t.Row(strconv.Itoa(i+1), strconv.Itoa(u.UsageCount), command, project)
-	}
-
-	title := bold.Render("Top commands") + faint.Render(" · last 7 days")
-	_, err := lipgloss.Fprintln(w, title+"\n"+t.String())
-	return err
+	return printUsage(m.Stdout, commands)
 }
 
 // Reports an error. Returns and error if caused by an invalid input. Otherwise slogs.
