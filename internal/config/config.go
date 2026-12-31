@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"slices"
 
 	"github.com/BurntSushi/toml"
@@ -14,9 +16,14 @@ type Manager struct {
 
 func (m *Manager) Load() (Configuration, error) {
 	var cfg Configuration
-	const CONFIG_PATH = "./config.toml"
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return Configuration{}, fmt.Errorf("find home directory: %w", err)
+	}
 
-	_, err := toml.DecodeFile(CONFIG_PATH, &cfg)
+	CONFIG_PATH := filepath.Join(dir, "hxlog", "config.toml")
+
+	_, err = toml.DecodeFile(CONFIG_PATH, &cfg)
 	if errors.Is(err, fs.ErrNotExist) {
 		return cfg, nil
 	}

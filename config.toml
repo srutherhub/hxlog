@@ -1,2 +1,2 @@
-# commands to ignore. hxlog will not track when these commands are called
+# Commands to ignore. hxlog will not track these.
 ignore_commands = ["ls", "cd", "pwd", "clear", "hxlog"]
