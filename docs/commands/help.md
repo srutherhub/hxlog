@@ -12,7 +12,7 @@ Prints the list of commands and how to use them.
 hxlog help
 ```
 
-![hxlog help terminal mockup]({{ '/assets/img/hxlog_help_mockup.jpeg' | relative_url }})
+![hxlog help terminal mockup]({{ '/public/hxlog_help_mockup.jpeg' | relative_url }})
 
 Output:
 
