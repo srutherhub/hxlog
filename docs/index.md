@@ -1,3 +1,8 @@
+---
+title: Home
+nav_order: 1
+---
+
 # hxlog
 
 A shell history tool written in Go. It records every command you run in your terminal, along with where and how it ran, so you can search and rank your history later.
@@ -67,10 +72,11 @@ hxlog add --cmd "git status" --cwd "$PWD" --exit 0 \
 
 ### `hxlog help`
 
+```text
 hxlog - record and search your shell history
 
 Usage:
-hxlog <command> [arguments]
+  hxlog <command> [arguments]
 
 Commands:
 init zsh Print the zsh hook script. Add this to your ~/.zshrc:
@@ -86,6 +92,7 @@ Flags for add:
 
 Example:
 hxlog add --cmd "git status" --cwd "$PWD" --exit 0 --start 1766236510.1 --end 1766236510.9
+```
 
 ## Planned
 
