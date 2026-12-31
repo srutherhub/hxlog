@@ -25,6 +25,10 @@ func TestIsIgnored(t *testing.T) {
 		t.Errorf("expected to IsIgnoredCommand to return true for command clear")
 	}
 
+		if !config.IsIgnoredCommand("ls -la") {
+		t.Errorf("expected to IsIgnoredCommand to return true for ls -la clear")
+	}
+
 	if config.IsIgnoredCommand("git") {
 		t.Errorf("expected to IsIgnoredCommand to return false for command clear")
 	}

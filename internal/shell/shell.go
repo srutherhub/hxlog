@@ -98,6 +98,7 @@ func (m *Manager) HandleCommand(args []string) error {
 }
 
 func (m *Manager) handleAdd(e Entry) error {
+	fmt.Println(m.Config.IsIgnoredCommand(e.Command))
 	if m.Config.IsIgnoredCommand(e.Command) {
 		return nil
 	}

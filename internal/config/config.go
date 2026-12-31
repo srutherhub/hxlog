@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 )
@@ -69,5 +70,6 @@ type Configuration struct {
 }
 
 func (c *Configuration) IsIgnoredCommand(command string) bool {
-	return slices.Contains(c.IgnoredCommands, command)
+	cmd := strings.Split(command, " ")
+	return slices.Contains(c.IgnoredCommands, cmd[0])
 }
