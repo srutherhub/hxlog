@@ -8,6 +8,8 @@ nav_order: 3
 
 Lists your most-used commands from the last 7 days, most frequent first. Shows up to 10 results.
 
+![hxlog top terminal mockup]({{ '/public/hxlog_top_mockup.jpeg' | relative_url }})
+
 ```sh
 hxlog top [command]
 ```
