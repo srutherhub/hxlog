@@ -139,17 +139,10 @@ Usage:
   hxlog <command> [arguments]
 
 Commands:
-  init zsh    Print the zsh hook script. Add this to your ~/.zshrc:
-                eval "$(hxlog init zsh)"
-  add         Record one command. The shell hook calls this for you.
+  init zsh        Print the zsh hook script
+  add             Record one command (used by the hook)
+  top [command]   List your most-used commands from the last 7 days
+  help            Show this help
 
-Flags for add:
-  --cmd string     command text
-  --cwd string     working directory
-  --exit int       exit code
-  --start float    start time, in Unix seconds
-  --end float      end time, in Unix seconds
-
-Example:
-  hxlog add --cmd "git status" --cwd "$PWD" --exit 0 --start 1766236510.1 --end 1766236510.9
+Docs: https://srutherhub.github.io/hxlog/
 `
