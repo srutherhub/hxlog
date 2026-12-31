@@ -14,7 +14,7 @@ import (
 
 func printUsage(w io.Writer, usage []store.CommandUsage) error {
 	if len(usage) == 0 {
-		return printScreen(w, "Top commands", "No commands recorded in the last 7 days.")
+		return printScreen(w, "Top", "No commands recorded in the last 7 days.")
 	}
 
 	cell := lipgloss.NewStyle().Padding(0, 1)
@@ -61,7 +61,7 @@ func printUsage(w io.Writer, usage []store.CommandUsage) error {
 		t.Row(strconv.Itoa(i+1), strconv.Itoa(u.UsageCount), command, project)
 	}
 
-	return printScreen(w, "Top commands · last 7 days", t.String())
+	return printScreen(w, "Top · last 7 days", t.String())
 }
 
 func printScreen(w io.Writer, title, body string) error {
@@ -110,4 +110,10 @@ func printHelp(w io.Writer) error {
 	}, "\n")
 
 	return printScreen(w, "Help", body)
+}
+
+func PrintError(w io.Writer, err error) error {
+	body := err.Error() + "\n" +
+		lipgloss.NewStyle().Faint(true).Render("Run 'hxlog help' to see all commands.")
+	return printScreen(w, "Error", body)
 }

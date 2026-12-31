@@ -84,7 +84,7 @@ func (m *Manager) HandleCommand(args []string) error {
 		err := m.handleTop(cmd)
 		if err != nil {
 			slog.Error("top command error", "msg", err.Error())
-			fmt.Fprintln(m.Stderr, "hxlog: could not load history, see hxlog_error.log")
+			PrintError(m.Stderr, err)
 		}
 		return nil
 	case "help":
@@ -93,7 +93,7 @@ func (m *Manager) HandleCommand(args []string) error {
 		}
 		return nil
 	default:
-		return fmt.Errorf("unknown command %q\n\n.", args[0])
+		return fmt.Errorf("unknown command %q", args[0])
 	}
 }
 

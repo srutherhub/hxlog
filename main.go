@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"hxlog/internal/config"
 	logging "hxlog/internal/logger"
 	"hxlog/internal/shell"
@@ -13,7 +12,7 @@ import (
 func main() {
 	logFile, err := logging.Setup()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "logging setup:", err)
+		shell.PrintError(os.Stderr, err)
 		os.Exit(1)
 	}
 	defer logFile.Close()
@@ -32,13 +31,13 @@ func main() {
 
 	appConfiguration, err := config.Load()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "hxlog: ", err)
+		shell.PrintError(os.Stderr, err)
 	}
 
 	shellManager := shell.Manager{Queries: queries, Config: appConfiguration, Stdout: os.Stdout, Stderr: os.Stderr}
 	err = shellManager.HandleCommand(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "hxlog: ", err)
+		shell.PrintError(os.Stderr, err)
 		os.Exit(1)
 	}
 }
