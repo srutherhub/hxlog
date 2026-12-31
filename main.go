@@ -6,6 +6,7 @@ import (
 	logging "hxlog/internal/logger"
 	"hxlog/internal/shell"
 	"hxlog/internal/store"
+	"log/slog"
 	"os"
 )
 
@@ -23,9 +24,13 @@ func main() {
 	storeManager.Migrate()
 
 	queries := storeManager.NewQueries()
-	configManager := config.Manager{}
 
-	appConfiguration, err := configManager.Load()
+	err = config.InstallConfig()
+	if err != nil {
+		slog.Error("main: %v", "msg", err.Error())
+	}
+
+	appConfiguration, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hxlog: ", err)
 	}

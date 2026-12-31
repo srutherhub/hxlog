@@ -84,11 +84,11 @@ func (m *Manager) HandleCommand(args []string) error {
 		err := m.handleTop(cmd)
 		if err != nil {
 			slog.Error("top command error", "msg", err.Error())
-			fmt.Fprintln(m.Stderr, "hxlog: could not load history, see hxlog_error_log")
+			fmt.Fprintln(m.Stderr, "hxlog: could not load history, see hxlog_error.log")
 		}
 		return nil
 	case "help":
-		if _, err := fmt.Fprint(m.Stdout, helptext); err != nil {
+		if err := printHelp(m.Stdout); err != nil {
 			slog.Error("write help", "err", err)
 		}
 		return nil
@@ -130,20 +130,16 @@ func (m *Manager) handleTop(command string) error {
 		return err
 	}
 
-	for _, cmd := range commands {
-		fmt.Println(cmd.Command)
-	}
-
-	return nil
+	return printUsage(m.Stdout, commands)
 }
 
 // Reports an error. Returns and error if caused by an invalid input. Otherwise slogs.
 func report(name string, err error) error {
-  if err == nil || errors.Is(err, ErrInvalidArguments) {
-    return err
-  }
-  slog.Error(name+" command", "err", err)
-  return nil
+	if err == nil || errors.Is(err, ErrInvalidArguments) {
+		return err
+	}
+	slog.Error(name+" command", "err", err)
+	return nil
 }
 
 const helptext = `hxlog - record and search your shell history

@@ -19,7 +19,7 @@ func Setup() (*os.File, error) {
 	}
 
 	f, err := os.OpenFile(
-		filepath.Join(dir, "hxlog_error_log"),
+		filepath.Join(dir, "hxlog_error.log"),
 		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
 		0o600,
 	)
