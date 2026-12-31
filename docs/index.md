@@ -40,9 +40,9 @@ Add this line to your `~/.zshrc`:
 eval "$(hxlog init zsh)"
 ```
 
-Open a new terminal window (or run `source ~/.zshrc`). From then on, every command you run is passed to `hxlog add` automatically, except those listed in [`ignore_commands`](configuration/ignore_commands.html).
+Open a new terminal window (or run `source ~/.zshrc`). From then on, every command you run is passed to `hxlog add` automatically, except those listed in [`ignore_commands`](config/ignore_commands.html).
 
 ## Documentation
 
 - [Commands](commands/index.html): all commands and flags
-- [Configuration](configuration/index.html): options in `config.toml`
+- [Configuration](config/index.html): options in `config.toml`
