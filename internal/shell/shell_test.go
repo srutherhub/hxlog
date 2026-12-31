@@ -3,16 +3,37 @@ package shell
 import (
 	"bytes"
 	"errors"
+	"fmt"
+	"hxlog/internal/config"
+	"hxlog/internal/store/storetest"
+	"os"
 	"testing"
 )
 
-func TestHandleCommand(t *testing.T) {
+func dependencies(t *testing.T) *Manager {
+	storeManager := storetest.New(t)
+	storeManager.Initialize()
+	defer storeManager.Db.Close()
+	storeManager.Migrate()
+
+	queries := storeManager.NewQueries()
+
+	appConfiguration, err := config.Load()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "hxlog: ", err)
+	}
 	stdout := &bytes.Buffer{}
 	stderr := &bytes.Buffer{}
 	sm := &Manager{
-		Stdout: stdout,
-		Stderr: stderr,
+		Queries: queries,
+		Config:  appConfiguration,
+		Stdout:  stdout,
+		Stderr:  stderr,
 	}
+	return sm
+}
+func TestHandleCommand(t *testing.T) {
+	sm := dependencies(t)
 
 	testEmptyCommand := []string{"", "", ""}
 	err := sm.HandleCommand(testEmptyCommand)
@@ -28,12 +49,7 @@ func TestHandleCommand(t *testing.T) {
 }
 
 func TestHandleInit(t *testing.T) {
-	stdout := &bytes.Buffer{}
-	stderr := &bytes.Buffer{}
-	sm := &Manager{
-		Stdout: stdout,
-		Stderr: stderr,
-	}
+	sm := dependencies(t)
 
 	testInvalidInit := []string{"init", ""}
 	err := sm.HandleCommand(testInvalidInit)
@@ -49,12 +65,7 @@ func TestHandleInit(t *testing.T) {
 }
 
 func TestHandleAdd(t *testing.T) {
-	stdout := &bytes.Buffer{}
-	stderr := &bytes.Buffer{}
-	sm := &Manager{
-		Stdout: stdout,
-		Stderr: stderr,
-	}
+	sm := dependencies(t)
 
 	testNilAdd := []string{"add"}
 	err := sm.HandleCommand(testNilAdd)
@@ -91,16 +102,16 @@ func TestHandleAdd(t *testing.T) {
 	if err == nil {
 		t.Errorf("expected ErrInvalidFlag, got %v", err)
 	}
-	
+
+	testValidAdd := []string{"add", "--cmd", "git status", "--cwd", "/home/test", "--start", "1", "--end", "2"}
+	err = sm.HandleCommand(testValidAdd)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
 }
 
 func TestHelpCommand(t *testing.T) {
-	stdout := &bytes.Buffer{}
-	stderr := &bytes.Buffer{}
-	sm := &Manager{
-		Stdout: stdout,
-		Stderr: stderr,
-	}
+	sm := dependencies(t)
 
 	testHelp := []string{"help"}
 	err := sm.HandleCommand(testHelp)
@@ -110,5 +121,33 @@ func TestHelpCommand(t *testing.T) {
 }
 
 func TestHandleTop(t *testing.T) {
-	
+	sm := dependencies(t)
+
+	testTooManyArgs := []string{"top", "ssh", "ps"}
+	err := sm.HandleCommand(testTooManyArgs)
+	if !errors.Is(err, ErrTooManyArguments) {
+		t.Errorf("expected ErrTooManyArguments, got %v", err)
+	}
+
+	addValue := []string{"add", "--cmd", "git status", "--cwd", "/home/test", "--start", "1", "--end", "2"}
+	err = sm.HandleCommand(addValue)
+	err = sm.HandleCommand(addValue)
+	err = sm.HandleCommand(addValue)
+	err = sm.HandleCommand(addValue)
+	err = sm.HandleCommand(addValue)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
+
+	testValidTop := []string{"top"}
+	err = sm.HandleCommand(testValidTop)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
+
+	testValidTopWithCmd := []string{"top", "git"}
+	err = sm.HandleCommand(testValidTopWithCmd)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
 }

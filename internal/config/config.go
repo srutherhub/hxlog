@@ -1,6 +1,7 @@
 package config
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,14 +12,11 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-type Manager struct {
-}
-
-func (m *Manager) Load() (Configuration, error) {
-	var cfg Configuration
+func Load() (Configuration, error) {
+	cfg := Configuration{IgnoredCommands: []string{"ls", "cd", "pwd", "clear", "hxlog"}}
 	dir, err := os.UserConfigDir()
 	if err != nil {
-		return Configuration{}, fmt.Errorf("find home directory: %w", err)
+		return Configuration{}, fmt.Errorf("find config directory: %w", err)
 	}
 
 	CONFIG_PATH := filepath.Join(dir, "hxlog", "config.toml")
@@ -31,6 +29,35 @@ func (m *Manager) Load() (Configuration, error) {
 		return Configuration{}, fmt.Errorf("load config %s: %w", CONFIG_PATH, err)
 	}
 	return cfg, nil
+}
+
+//go:embed config.example.toml
+var defaultConfig []byte
+
+func InstallConfig() error {
+	base, err := os.UserConfigDir()
+	if err != nil {
+		return fmt.Errorf("find config directory: %w", err)
+	}
+	path := filepath.Join(base, "hxlog", "config.toml")
+
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if errors.Is(err, fs.ErrExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+
+	if _, err := f.Write(defaultConfig); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 type Configuration struct {
