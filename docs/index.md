@@ -3,7 +3,7 @@ title: Home
 nav_order: 1
 ---
 
-# hxlog
+# Home
 
 A shell history tool written in Go. It records every command you run in your terminal, along with where and how it ran, so you can search and rank your history later.
 

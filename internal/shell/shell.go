@@ -21,7 +21,8 @@ var (
 	ErrMissingTimes    = errors.New("start and end times must be set")
 	ErrEndBeforeStart  = errors.New("end time is before start time")
 	ErrInvalidFlag     = errors.New("invalid argument flag")
-	ErrorUsageHelpText = errors.New(helptext)
+	ErrTooManyArguments = errors.New("too many arguments")
+	ErrUsageHelpText = errors.New(helptext)
 )
 
 type Entry struct {
@@ -41,7 +42,7 @@ type Manager struct {
 
 func (m *Manager) HandleCommand(args []string) error {
 	if len(args) < 1 {
-		return ErrorUsageHelpText
+		return ErrUsageHelpText
 	}
 
 	switch args[0] {
@@ -51,7 +52,6 @@ func (m *Manager) HandleCommand(args []string) error {
 		}
 		_, err := fmt.Fprint(m.Stdout, Zsh)
 		return err
-
 	case "add":
 		fs := flag.NewFlagSet("add", flag.ContinueOnError)
 		fs.SetOutput(m.Stderr)
@@ -70,6 +70,20 @@ func (m *Manager) HandleCommand(args []string) error {
 			slog.Error(err.Error())
 		}
 		return err
+	case "top":
+		if len(args) > 2 {
+			return fmt.Errorf("%d: usage hxlog top [command]", ErrTooManyArguments)
+		}
+	
+		cmd := ""
+		if (len(args) == 2) {
+			cmd = strings.TrimSpace(args[1])
+		}
+		err := m.handleTop(cmd)
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil
 	case "help":
 		_, err := fmt.Fprint(m.Stdout, helptext)
 		return err
@@ -101,6 +115,19 @@ func (m *Manager) handleAdd(e Entry) error {
 
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (m *Manager) handleTop(command string) error {
+	commands, err := m.Queries.GetTopLogs(command)
+	if err != nil {
+		return err
+	}
+
+	for _, cmd := range commands {
+		fmt.Println(cmd.Command)
 	}
 
 	return nil
