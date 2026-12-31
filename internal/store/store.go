@@ -63,6 +63,12 @@ type Queries struct {
 	db *sql.DB
 }
 
+type CommandUsage struct {
+	Command    string
+	Directory  string
+	UsageCount int
+}
+
 func (q *Queries) AddLog(command string, directory string, exitCode int, start float64, end float64) error {
 	_, err := q.db.Exec(INSERT_create_log, command, directory, exitCode, start, end)
 
@@ -71,4 +77,24 @@ func (q *Queries) AddLog(command string, directory string, exitCode int, start f
 	}
 
 	return nil
+}
+
+func (q *Queries) GetTopLogs(command string) ([]CommandUsage, error) {
+	MAX_RESULTS := 10
+
+	rows, err := q.db.Query(GET_get_top_logs, sql.Named("cmd", sql.NullString{String: command, Valid: command != ""}), sql.Named("max_rows", MAX_RESULTS))
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+	var commands []CommandUsage
+	for rows.Next() {
+		var row CommandUsage
+		if err := rows.Scan(&row.Command, &row.Directory, &row.UsageCount); err != nil {
+			return nil, err
+		}
+		commands = append(commands, row)
+	}
+	return commands, nil
 }

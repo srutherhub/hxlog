@@ -1,11 +1,22 @@
 {
-	"folders": [
-		{
-			"path": "."
-		},
-		{
-			"path": "../../../Library/Application Support/hxlog"
-		}
-	],
-	"settings": {}
+  "folders": [
+    {
+      "path": ".",
+    },
+    {
+      "path": "../../../Library/Application Support/hxlog",
+    },
+  ],
+  "settings": {
+    "sqltools.useNodeRuntime": true,
+    "sqltools.connections": [
+      {
+        "previewLimit": 50,
+        "driver": "SQLite",
+        "name": "hxlog",
+        "group": "dev",
+        "database": "${workspaceFolder:hxlog}/hxlog_data.db",
+      },
+    ],
+  },
 }
