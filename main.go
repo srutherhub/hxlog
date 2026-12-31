@@ -3,12 +3,20 @@ package main
 import (
 	"fmt"
 	"hxlog/internal/config"
+	logging "hxlog/internal/logger"
 	"hxlog/internal/shell"
 	"hxlog/internal/store"
 	"os"
 )
 
 func main() {
+	logFile, err := logging.Setup()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "logging setup:", err)
+		os.Exit(1)
+	}
+	defer logFile.Close()
+
 	storeManager := store.Manager{}
 	storeManager.Initialize()
 	defer storeManager.Db.Close()

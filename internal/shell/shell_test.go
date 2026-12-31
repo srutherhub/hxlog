@@ -38,13 +38,13 @@ func TestHandleInit(t *testing.T) {
 	testInvalidInit := []string{"init", ""}
 	err := sm.HandleCommand(testInvalidInit)
 	if err == nil {
-		t.Errorf("expected hxlog init zsh throw to error, %d", err)
+		t.Errorf("expected hxlog init zsh throw to error, %v", err)
 	}
 
 	testValidInit := []string{"init", "zsh"}
 	err = sm.HandleCommand(testValidInit)
 	if err != nil {
-		t.Errorf("expected hxlog init zsh not to error, %d", err)
+		t.Errorf("expected hxlog init zsh not to error, %v", err)
 	}
 }
 
@@ -59,37 +59,37 @@ func TestHandleAdd(t *testing.T) {
 	testNilAdd := []string{"add"}
 	err := sm.HandleCommand(testNilAdd)
 	if !errors.Is(err, ErrEmptyCommand) {
-		t.Errorf("expected ErrEmptyCommand, got %d", err)
+		t.Errorf("expected ErrEmptyCommand, got %v", err)
 	}
 
 	testEmptyCmd := []string{"add", "--cmd", "", "--cwd", "/home/test", "--start", "1", "--end", "2"}
 	err = sm.HandleCommand(testEmptyCmd)
 	if !errors.Is(err, ErrEmptyCommand) {
-		t.Errorf("expected ErrEmptyCommand, got %d", err)
+		t.Errorf("expected ErrEmptyCommand, got %v", err)
 	}
 
 	testEmptyDir := []string{"add", "--cmd", "git status", "--cwd", "", "--start", "1", "--end", "2"}
 	err = sm.HandleCommand(testEmptyDir)
 	if !errors.Is(err, ErrEmptyDirectory) {
-		t.Errorf("expected ErrEmptyDirectory, got %d", err)
+		t.Errorf("expected ErrEmptyDirectory, got %v", err)
 	}
 
 	testEmptyTimes := []string{"add", "--cmd", "git status", "--cwd", "/home/test"}
 	err = sm.HandleCommand(testEmptyTimes)
 	if err == nil {
-		t.Errorf("expected ErrMissingTimes, got %d", err)
+		t.Errorf("expected ErrMissingTimes, got %v", err)
 	}
 
 	testEndBeforeStart := []string{"add", "--cmd", "git status", "--cwd", "/home/test", "--start", "2", "--end", "1"}
 	err = sm.HandleCommand(testEndBeforeStart)
 	if err == nil {
-		t.Errorf("expected ErrEndBeforeStart, got %d", err)
+		t.Errorf("expected ErrEndBeforeStart, got %v", err)
 	}
 
 	testInvalidFlags := []string{"add", "--badflag", "hello", "--badflag2", "yes"}
 	err = sm.HandleCommand(testInvalidFlags)
 	if err == nil {
-		t.Errorf("expected ErrInvalidFlag, got %d", err)
+		t.Errorf("expected ErrInvalidFlag, got %v", err)
 	}
 	
 }
@@ -107,4 +107,8 @@ func TestHelpCommand(t *testing.T) {
 	if err != nil {
 		t.Errorf("expected not to error out")
 	}
+}
+
+func TestHandleTop(t *testing.T) {
+	
 }

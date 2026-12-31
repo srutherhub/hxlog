@@ -16,13 +16,14 @@ import (
 var Zsh string
 
 var (
-	ErrEmptyCommand    = errors.New("command cannot be empty")
-	ErrEmptyDirectory  = errors.New("working directory cannot be empty")
-	ErrMissingTimes    = errors.New("start and end times must be set")
-	ErrEndBeforeStart  = errors.New("end time is before start time")
-	ErrInvalidFlag     = errors.New("invalid argument flag")
+	ErrInvalidArguments = errors.New("invalid input")
+	ErrEmptyCommand     = fmt.Errorf("%w: command cannot be empty", ErrInvalidArguments)
+	ErrEmptyDirectory   = fmt.Errorf("%w: working directory cannot be empty", ErrInvalidArguments)
+	ErrMissingTimes     = fmt.Errorf("%w: start and end times must be set", ErrInvalidArguments)
+	ErrEndBeforeStart   = fmt.Errorf("%w: end time is before start time", ErrInvalidArguments)
+	ErrInvalidFlag      = errors.New("invalid argument flag")
 	ErrTooManyArguments = errors.New("too many arguments")
-	ErrUsageHelpText = errors.New(helptext)
+	ErrUsageHelpText    = errors.New(helptext)
 )
 
 type Entry struct {
@@ -47,11 +48,13 @@ func (m *Manager) HandleCommand(args []string) error {
 
 	switch args[0] {
 	case "init":
-		if len(args) < 2 || args[1] != "zsh" {
-			return errors.New("usage: hxlog init zsh")
+		if len(args) != 2 || args[1] != "zsh" {
+			return fmt.Errorf("%w: usage: hxlog init zsh", ErrInvalidArguments)
 		}
-		_, err := fmt.Fprint(m.Stdout, Zsh)
-		return err
+		if _, err := fmt.Fprint(m.Stdout, Zsh); err != nil {
+			slog.Error("write zsh hook", "err", err)
+		}
+		return nil
 	case "add":
 		fs := flag.NewFlagSet("add", flag.ContinueOnError)
 		fs.SetOutput(m.Stderr)
@@ -61,33 +64,34 @@ func (m *Manager) HandleCommand(args []string) error {
 		start := fs.Float64("start", 0, "start time (unix seconds)")
 		end := fs.Float64("end", 0, "end time (unix seconds)")
 		if err := fs.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
 			return fmt.Errorf("%d %d", ErrInvalidFlag, err)
 		}
-		entry := Entry{Command: *cmd, Directory: *cwd, ExitCode: *exit, Start: *start, End: *end}
 
-		err := m.handleAdd(entry)
-		if err != nil {
-			slog.Error(err.Error())
-		}
-		return err
+		entry := Entry{Command: *cmd, Directory: *cwd, ExitCode: *exit, Start: *start, End: *end}
+		return report("add", m.handleAdd(entry))
 	case "top":
 		if len(args) > 2 {
-			return fmt.Errorf("%d: usage hxlog top [command]", ErrTooManyArguments)
+			return fmt.Errorf("%w: usage: hxlog top [command]", ErrTooManyArguments)
 		}
-	
+
 		cmd := ""
-		if (len(args) == 2) {
+		if len(args) == 2 {
 			cmd = strings.TrimSpace(args[1])
 		}
 		err := m.handleTop(cmd)
 		if err != nil {
-			fmt.Println(err)
+			slog.Error("top command error", "msg", err.Error())
+			fmt.Fprintln(m.Stderr, "hxlog: could not load history, see hxlog_error_log")
 		}
 		return nil
 	case "help":
-		_, err := fmt.Fprint(m.Stdout, helptext)
-		return err
-
+		if _, err := fmt.Fprint(m.Stdout, helptext); err != nil {
+			slog.Error("write help", "err", err)
+		}
+		return nil
 	default:
 		return fmt.Errorf("unknown command %q\n\n.", args[0])
 	}
@@ -131,6 +135,15 @@ func (m *Manager) handleTop(command string) error {
 	}
 
 	return nil
+}
+
+// Reports an error. Returns and error if caused by an invalid input. Otherwise slogs.
+func report(name string, err error) error {
+  if err == nil || errors.Is(err, ErrInvalidArguments) {
+    return err
+  }
+  slog.Error(name+" command", "err", err)
+  return nil
 }
 
 const helptext = `hxlog - record and search your shell history
