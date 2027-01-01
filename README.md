@@ -1,5 +1,5 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/public/hxlog-logo-sm-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="/public/hxlog-logo-dark.svg">
   <img src="/public/hxlog-logo-dark.svg" alt="hxlog" height="48">
 </picture>
 
