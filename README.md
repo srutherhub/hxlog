@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/public/hxlog-logo-sm-dark.svg">
+  <img src="/public/hxlog-logo-dark.svg" alt="hxlog" height="48">
+</picture>
+
 # Documentation
 
 hxlog is a shell history tool written in Go. It records the commands you run, along with where and how they ran.
