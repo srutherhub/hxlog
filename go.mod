@@ -1,6 +1,6 @@
 module hxlog
 
-go 1.26.0
+go 1.27.5
 
 require (
 	charm.land/lipgloss/v2 v2.1.2 // indirect

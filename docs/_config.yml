@@ -6,3 +6,4 @@ aux_links:
 plugins:
   - jekyll-relative-links
 color_scheme: hxlog
+logo: "/public/hxlog-logo.svg"
