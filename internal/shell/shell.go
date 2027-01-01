@@ -23,7 +23,6 @@ var (
 	ErrEndBeforeStart   = fmt.Errorf("%w: end time is before start time", ErrInvalidArguments)
 	ErrInvalidFlag      = errors.New("invalid argument flag")
 	ErrTooManyArguments = errors.New("too many arguments")
-	ErrUsageHelpText    = errors.New(helptext)
 )
 
 type Entry struct {
@@ -43,7 +42,7 @@ type Manager struct {
 
 func (m *Manager) HandleCommand(args []string) error {
 	if len(args) < 1 {
-		return ErrUsageHelpText
+		return printHelp(m.Stdout)
 	}
 
 	switch args[0] {
@@ -157,17 +156,3 @@ func report(name string, err error) error {
 	slog.Error(name+" command", "err", err)
 	return nil
 }
-
-const helptext = `hxlog - record and search your shell history
-
-Usage:
-  hxlog <command> [arguments]
-
-Commands:
-  init zsh        Print the zsh hook script
-  add             Record one command (used by the hook)
-  top [command]   List your most-used commands from the last 7 days
-  help            Show this help
-
-Docs: https://srutherhub.github.io/hxlog/
-`

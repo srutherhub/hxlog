@@ -100,6 +100,7 @@ func printHelp(w io.Writer) error {
 		Row("init zsh", "Print the zsh hook script").
 		Row("add", "Record one command (used by the hook)").
 		Row("top [command]", "List your most-used commands from the last 7 days").
+		Row("clean", "Permanently delete all recorded commands").
 		Row("help", "Show this help")
 
 	body := strings.Join([]string{
