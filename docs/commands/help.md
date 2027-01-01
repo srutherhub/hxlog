@@ -24,8 +24,9 @@ Usage:
 
 Commands:
   init zsh        Print the zsh hook script
-  add             Record one command (used by the hook)
+  add             Record one command (used automatically by the hook)
   top [command]   List your most-used commands from the last 7 days
+  clean           Permanently delete all recorded commands
   help            Show this help
 
 Docs: [https://srutherhub.github.io/hxlog/](https://srutherhub.github.io/hxlog/)

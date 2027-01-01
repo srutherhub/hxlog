@@ -13,7 +13,6 @@ import (
 func dependencies(t *testing.T) *Manager {
 	storeManager := storetest.New(t)
 	storeManager.Initialize()
-	defer storeManager.Db.Close()
 	storeManager.Migrate()
 
 	queries := storeManager.NewQueries()
@@ -48,8 +47,8 @@ func TestHandleCommand(t *testing.T) {
 
 	var testNilCommand []string
 	err = sm.HandleCommand(testNilCommand)
-	if err == nil {
-		t.Errorf("expected error with nil args array")
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
 	}
 }
 
@@ -158,6 +157,22 @@ func TestHandleTop(t *testing.T) {
 
 	testValidTopWithCmd := []string{"top", "git"}
 	err = sm.HandleCommand(testValidTopWithCmd)
+	if err != nil {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
+}
+
+func TestCleanCommand(t *testing.T) {
+	sm := dependencies(t)
+
+	testTooManyArgs := []string{"clean", "test"}
+	err := sm.HandleCommand(testTooManyArgs)
+	if !errors.Is(err, ErrTooManyArguments) {
+		t.Errorf("expected not to throw an err, got %v", err)
+	}
+
+	testValidClean := []string{"clean"}
+	err = sm.HandleCommand(testValidClean)
 	if err != nil {
 		t.Errorf("expected not to throw an err, got %v", err)
 	}

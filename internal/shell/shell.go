@@ -23,7 +23,6 @@ var (
 	ErrEndBeforeStart   = fmt.Errorf("%w: end time is before start time", ErrInvalidArguments)
 	ErrInvalidFlag      = errors.New("invalid argument flag")
 	ErrTooManyArguments = errors.New("too many arguments")
-	ErrUsageHelpText    = errors.New(helptext)
 )
 
 type Entry struct {
@@ -43,7 +42,7 @@ type Manager struct {
 
 func (m *Manager) HandleCommand(args []string) error {
 	if len(args) < 1 {
-		return ErrUsageHelpText
+		return printHelp(m.Stdout)
 	}
 
 	switch args[0] {
@@ -84,12 +83,20 @@ func (m *Manager) HandleCommand(args []string) error {
 		err := m.handleTop(cmd)
 		if err != nil {
 			slog.Error("top command error", "msg", err.Error())
-			PrintError(m.Stderr, err)
 		}
-		return nil
+		return err
+	case "clean":
+		if len(args) > 1 {
+			return fmt.Errorf("%w: usage: hxlog clean", ErrTooManyArguments)
+		}
+		err := m.handleClean()
+		if err != nil {
+			slog.Error("clean command error", "msg", err.Error())
+		}
+		return err
 	case "help":
 		if err := printHelp(m.Stdout); err != nil {
-			slog.Error("write help", "err", err)
+			slog.Error("write help", "msg", err)
 		}
 		return nil
 	default:
@@ -133,6 +140,14 @@ func (m *Manager) handleTop(command string) error {
 	return printUsage(m.Stdout, commands)
 }
 
+func (m *Manager) handleClean() error {
+	err := m.Queries.DeleteAllLogs()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 // Reports an error. Returns and error if caused by an invalid input. Otherwise slogs.
 func report(name string, err error) error {
 	if err == nil || errors.Is(err, ErrInvalidArguments) {
@@ -141,17 +156,3 @@ func report(name string, err error) error {
 	slog.Error(name+" command", "err", err)
 	return nil
 }
-
-const helptext = `hxlog - record and search your shell history
-
-Usage:
-  hxlog <command> [arguments]
-
-Commands:
-  init zsh        Print the zsh hook script
-  add             Record one command (used by the hook)
-  top [command]   List your most-used commands from the last 7 days
-  help            Show this help
-
-Docs: https://srutherhub.github.io/hxlog/
-`
