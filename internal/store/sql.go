@@ -10,3 +10,6 @@ var INSERT_create_log string
 
 //go:embed sql/get_top_logs.sql
 var GET_get_top_logs string
+
+//go:embed sql/delete_all_logs.sql
+var DELETE_delete_all_logs string

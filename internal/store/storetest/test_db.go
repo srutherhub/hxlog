@@ -22,6 +22,10 @@ func New(t *testing.T) *store.Manager {
 	}
 	t.Cleanup(func() { db.Close() })
 
+	if err := db.Ping(); err != nil {
+		t.Fatalf("ping test db: %v", err)
+	}
+
 	s := &store.Manager{Db: db}
 	s.Migrate()
 	return s

@@ -84,12 +84,20 @@ func (m *Manager) HandleCommand(args []string) error {
 		err := m.handleTop(cmd)
 		if err != nil {
 			slog.Error("top command error", "msg", err.Error())
-			PrintError(m.Stderr, err)
 		}
-		return nil
+		return err
+	case "clean":
+		if len(args) > 1 {
+			return fmt.Errorf("%w: usage: hxlog clean", ErrTooManyArguments)
+		}
+		err := m.handleClean()
+		if err != nil {
+			slog.Error("clean command error", "msg", err.Error())
+		}
+		return err
 	case "help":
 		if err := printHelp(m.Stdout); err != nil {
-			slog.Error("write help", "err", err)
+			slog.Error("write help", "msg", err)
 		}
 		return nil
 	default:
@@ -131,6 +139,14 @@ func (m *Manager) handleTop(command string) error {
 	}
 
 	return printUsage(m.Stdout, commands)
+}
+
+func (m *Manager) handleClean() error {
+	err := m.Queries.DeleteAllLogs()
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // Reports an error. Returns and error if caused by an invalid input. Otherwise slogs.

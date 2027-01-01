@@ -98,3 +98,11 @@ func (q *Queries) GetTopLogs(command string) ([]CommandUsage, error) {
 	}
 	return commands, nil
 }
+
+func (q *Queries) DeleteAllLogs() error {
+	_, err := q.db.Exec(DELETE_delete_all_logs)
+	if err != nil {
+		return err
+	}
+	return nil
+}
